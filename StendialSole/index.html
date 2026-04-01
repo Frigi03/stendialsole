@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#121212">
+  <title>StendiAlSole🧺</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2698/2698194.png">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6384785687256520" crossorigin="anonymous"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+    :root {
+      --accent: #5ba4fc; --bg: #121212; --card: #1e1e1e;
+      --success: #4ade80; --danger: #f87171; --warning: #fbbf24; --premium: #f59e0b; --amazon: #ff9900;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; }
+    .app { width: 100%; max-width: 500px; padding: 20px; padding-top: env(safe-area-inset-top); }
+    
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font-weight: 900; font-size: 2.2rem; margin: 0; letter-spacing: -1.5px; }
+    h1 span { color: var(--accent); }
+
+    /* Premium Badge */
+    .premium-badge { background: linear-gradient(90deg, #f59e0b, #d97706); color: black; padding: 8px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 0.75rem; margin-bottom: 15px; display: none; }
+
+    .search-box { display: flex; gap: 8px; margin-bottom: 20px; }
+    input, select { padding: 15px; border-radius: 18px; border: 1px solid #333; background: #252525; color: white; outline: none; flex: 1; font-size: 1rem; }
+    .btn-icon { background: var(--accent); border: none; border-radius: 18px; width: 55px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+
+    .nav-tabs { display: flex; overflow-x: auto; gap: 8px; margin-bottom: 20px; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 10px 20px; background: #252525; border-radius: 50px; white-space: nowrap; cursor: pointer; font-weight: 700; font-size: 0.8rem; border: 1px solid transparent; color: #777; transition: all 0.2s; }
+    .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    .view { display: none; animation: fadeIn 0.4s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border-radius: 25px; padding: 20px; margin-bottom: 15px; border: 1px solid #2a2a2a; }
+    
+    /* Amazon Box */
+    .amazon-card { background: #232f3e; border: 1px solid var(--amazon); border-radius: 20px; padding: 15px; margin-top: 10px; display: none; }
+    .amz-btn { display: block; background: var(--amazon); color: black; text-align: center; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: 800; margin-top: 10px; font-size: 0.85rem; }
+
+    /* Stain List */
+    .stain-row { border-bottom: 1px solid #333; padding: 15px 0; }
+    .stain-row:last-child { border: none; }
+    .stain-name { font-weight: 800; display: block; margin-bottom: 4px; font-size: 1rem; }
+    .stain-desc { font-size: 0.85rem; color: #aaa; display: block; margin-bottom: 10px; }
+    .stain-link { color: var(--amazon); font-size: 0.75rem; text-decoration: none; font-weight: 700; text-transform: uppercase; }
+
+    .score-num { font-size: 4.5rem; font-weight: 900; color: var(--accent); line-height: 1; }
+    .day-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #333; }
+    .pill { padding: 6px 12px; border-radius: 10px; font-weight: 800; font-size: 0.75rem; }
+    .p-ok { background: rgba(74, 222, 128, 0.1); color: var(--success); }
+    .p-no { background: rgba(248, 113, 113, 0.1); color: var(--danger); }
+    
+    /* Amazon Legal Footer */
+    .legal-footer { font-size: 0.6rem; color: #666; text-align: center; margin-top: 30px; padding: 20px; border-top: 1px dashed #333; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+    <header><h1>Stendi<span>AlSole</span> PRO</h1></header>
+
+    <div id="premiumTag" class="premium-badge">✨ ACCOUNT PREMIUM ATTIVO</div>
+
+    <div class="search-box">
+        <input type="text" id="cityIn" placeholder="Cerca città...">
+        <button class="btn-icon" onclick="search()">🔍</button>
+    </div>
+
+    <div class="nav-tabs">
+        <div class="tab active" onclick="showV('home', this)">📅 Meteo</div>
+        <div class="tab" onclick="showV('expert', this)">🧪 Expert</div>
+        <div class="tab" onclick="showV('stains', this)">🧼 Macchie</div>
+        <div class="tab" onclick="showV('premium', this)">👑 PRO</div>
+    </div>
+
+    <div id="v-home" class="view active">
+        <div id="scoreCard" class="card" style="text-align: center; display: none;">
+            <div style="font-size: 0.7rem; opacity: 0.5; text-transform: uppercase;">Laundry Score</div>
+            <div class="score-num" id="scoreVal">0</div>
+            <div id="scoreMsg" style="font-weight: 700; margin-top: 5px;">--</div>
+        </div>
+        
+        <div id="calList" class="card">
+            <p style="text-align: center; opacity: 0.4;">Cerca una città per vedere le previsioni.</p>
+        </div>
+
+        <div id="amzRainBox" class="amazon-card">
+            <p style="margin:0; font-size:0.85rem; color: white;">☔ Pioverà? Non rischiare, usa uno <b>stendino elettrico</b> per asciugare in casa:</p>
+            <a href="https://amzn.to/4bIxgHg" target="_blank" class="amz-btn">Vedi in Offerta su Amazon 🛒</a>
+        </div>
+    </div>
+
+    <div id="v-expert" class="view">
+        <div class="card" style="text-align: center;">
+            <select id="env" onchange="runSim()" style="width: 100%; margin-bottom: 10px;">
+                <option value="1">☀️ All'aperto</option>
+                <option value="2.5">🏠 In casa</option>
+                <option value="1.8">🌙 Notte / Umido</option>
+            </select>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <select id="fab" onchange="runSim()"><option value="1">Cotone</option><option value="0.6">Sintetico</option><option value="1.5">Jeans/Lana</option></select>
+                <select id="hour" onchange="runSim()"></select>
+            </div>
+            <div style="font-size: 0.7rem; opacity: 0.5;">TEMPO DI ASCIUGATURA STIMATO</div>
+            <div id="resVal" style="font-size: 4rem; font-weight: 900;">--</div>
+            <div id="resRain" style="font-weight: 800; color: var(--danger); display: none; margin-top: 10px;">PIOGGIA PREVISTA! ⛈️</div>
+        </div>
+    </div>
+
+    <div id="v-stains" class="view">
+        <div class="card">
+            <h3 style="margin-top:0;">🧼 Guida alle Macchie</h3>
+            
+            <div class="stain-row">
+                <span class="stain-name">🍷 Vino Rosso</span>
+                <span class="stain-desc">Copri subito con sale fino o acqua gassata. Poi lava normalmente.</span>
+                <a href="https://amzn.to/47zClzd" target="_blank" class="stain-link">Smacchiatore Consigliato →</a>
+            </div>
+
+            <div class="stain-row">
+                <span class="stain-name">☕ Caffè e Tè</span>
+                <span class="stain-desc">Tampona con acqua tiepida e aceto bianco o glicerina.</span>
+                <a href="https://amzn.to/4m4qNKh" target="_blank" class="stain-link">Vedi Kit Pulizia Amazon →</a>
+            </div>
+
+            <div class="stain-row">
+                <span class="stain-name">🍕 Olio e Grassi</span>
+                <span class="stain-desc">Usa borotalco per assorbire, poi sgrassatore o sapone piatti.</span>
+                <a href="https://amzn.to/4dWNeyR" target="_blank" class="stain-link">Miglior Sgrassatore Amazon →</a>
+            </div>
+
+            <div class="stain-row">
+                <span class="stain-name">🖋️ Inchiostro</span>
+                <span class="stain-desc">Usa latte freddo o lacca per capelli, poi strofina delicatamente.</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="v-premium" class="view">
+        <div class="card" id="premiumForm">
+            <h3>Sblocca Versione PRO</h3>
+            <p style="font-size: 0.8rem; opacity: 0.7;">Rimuovi la pubblicità e attiva le funzioni avanzate con il tuo codice.</p>
+            <input type="text" id="promoCode" placeholder="Inserisci codice...">
+            <button onclick="unlock()" style="width:100%; padding:15px; margin-top:10px; border-radius:15px; background:var(--premium); border:none; font-weight:900; cursor:pointer;">ATTIVA PREMIUM</button>
+            <p id="promoStatus" style="font-size: 0.8rem; text-align: center; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <div id="adArea" style="margin: 20px 0; text-align: center;">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6384785687256520" data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <footer class="legal-footer">
+        <p>StendiAlSole PRO partecipa al Programma Affiliazione Amazon EU, un programma di affiliazione che consente ai siti di percepire una commissione pubblicitaria pubblicizzando e fornendo link al sito Amazon.it.</p>
+        <p>In qualità di Affiliato Amazon, ricevo un guadagno dagli acquisti idonei.</p>
+    </footer>
+
+</div>
+
+<script>
+    let weather = null;
+    const MY_CODE = "FRIGIGAY18"; // <-- IL TUO CODICE SEGRETO
+    let isPremium = localStorage.getItem('isPremium') === 'true';
+
+    if(isPremium) { activatePremium(); }
+
+    document.getElementById("cityIn").addEventListener("keypress", e => { if(e.key === "Enter") search(); });
+
+    async function search() {
+        const city = document.getElementById("cityIn").value;
+        if(!city) return;
+        document.getElementById("cityIn").blur();
+
+        try {
+            const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it`);
+            const gData = await geo.json();
+            if(gData.results) {
+                const {latitude: lat, longitude: lon} = gData.results[0];
+                const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m&timezone=auto`);
+                weather = await w.json();
+                updateUI();
+            }
+        } catch(e) { alert("Errore connessione. Riprova più tardi."); }
+    }
+
+    function updateUI() {
+        document.getElementById("scoreCard").style.display = "block";
+        const t = weather.hourly.temperature_2m[13], p = weather.hourly.precipitation_probability[13];
+        let score = Math.round((t/3) * (1 - p/100) * 1.2);
+        score = Math.min(10, Math.max(0, score));
+        
+        document.getElementById("scoreVal").innerText = score;
+        document.getElementById("scoreVal").style.color = score > 7 ? 'var(--success)' : (score > 4 ? 'var(--warning)' : 'var(--danger)');
+        document.getElementById("scoreMsg").innerText = score > 7 ? "Metti in lavatrice! ☀️" : "Meteo incerto ☁️";
+
+        // Amazon Check: pioggia prevista?
+        const rainNext = weather.hourly.precipitation_probability.slice(0, 48).some(prob => prob > 40);
+        document.getElementById("amzRainBox").style.display = rainNext ? "block" : "none";
+
+        renderCal();
+        initHours();
+        runSim();
+    }
+
+    function renderCal() {
+        const list = document.getElementById("calList"); list.innerHTML = "";
+        for(let i=0; i<5; i++) {
+            const idx = i*24+13, rain = weather.hourly.precipitation_probability[idx];
+            const date = new Date(weather.hourly.time[idx]);
+            list.innerHTML += `<div class="day-item">
+                <span style="text-transform:capitalize"><b>${date.toLocaleDateString('it-IT',{weekday:'long'})}</b></span>
+                <span class="pill ${rain>30?'p-no':'p-ok'}">${rain>30?'⛈️ PIOGGIA':'☀️ OK'}</span>
+            </div>`;
+        }
+    }
+
+    function initHours() {
+        const h = document.getElementById("hour"); h.innerHTML = "";
+        for(let i=0; i<24; i++) h.innerHTML += `<option value="${i}">${i}:00</option>`;
+        h.value = new Date().getHours();
+    }
+
+    function runSim() {
+        if(!weather) return;
+        const h = parseInt(document.getElementById("hour").value), env = parseFloat(document.getElementById("env").value), fab = parseFloat(document.getElementById("fab").value);
+        const temp = weather.hourly.temperature_2m[h], hum = weather.hourly.relative_humidity_2m[h], rain = weather.hourly.precipitation_probability[h];
+        
+        let hrs = ( (110 - (temp*2)) / 10 ) + (hum / 12);
+        hrs = hrs * env * fab;
+
+        document.getElementById("resVal").innerText = Math.max(1, hrs).toFixed(1) + "h";
+        document.getElementById("resRain").style.display = rain > 30 ? "block" : "none";
+    }
+
+    function unlock() {
+        const code = document.getElementById("promoCode").value.trim();
+        if(code === MY_CODE) {
+            localStorage.setItem('isPremium', 'true');
+            activatePremium();
+            document.getElementById("promoStatus").innerHTML = "✅ Codice Valido! Premium Attivo.";
+            document.getElementById("promoStatus").style.color = "var(--success)";
+        } else {
+            document.getElementById("promoStatus").innerHTML = "❌ Codice errato.";
+            document.getElementById("promoStatus").style.color = "var(--danger)";
+        }
+    }
+
+    function activatePremium() {
+        document.getElementById("premiumTag").style.display = "block";
+        document.getElementById("adArea").style.display = "none";
+        const form = document.getElementById("v-premium");
+        if(form) form.innerHTML = `<div class="card" style="text-align:center;"><h3>👑 Sei Utente PRO</h3><p>Pubblicità rimossa e supporto attivo.</p></div>`;
+    }
+
+    function showV(id, el) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('v-'+id).classList.add('active');
+        el.classList.add('active');
+    }
+</script>
+</body>
+</html>

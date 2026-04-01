@@ -1,0 +1,18 @@
+{
+  "name": "StendiAlSole Pro",
+  "short_name": "StendiAlSole",
+  "description": "L'app intelligente per il tuo bucato perfetto",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#5ba4fc",
+  "theme_color": "#5ba4fc",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2698/2698194.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
